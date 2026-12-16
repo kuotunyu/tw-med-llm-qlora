@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import subprocess
 import sys
 import tomllib
@@ -35,6 +36,17 @@ def test_generated_notebook_is_current_and_has_no_saved_outputs() -> None:
     assert "Dependency gate passed" in code_cells[1].source
     assert all(cell.execution_count is None for cell in code_cells)
     assert all(cell.outputs == [] for cell in code_cells)
+
+
+def test_accelerate_gate_uses_install_pin() -> None:
+    (pin,) = (
+        line.strip().split("==", 1)[1]
+        for line in REQUIREMENTS_PATH.read_text(encoding="utf-8").splitlines()
+        if line.strip().startswith("accelerate==")
+    )
+    install, gate, *_ = [cell.source for cell in _notebook().cells if cell.cell_type == "code"]
+    assert f"accelerate=={pin}" in install
+    assert f'"accelerate": ("accelerate", {json.dumps(pin)})' in gate
 
 
 def test_python_notebook_cells_are_syntactically_valid() -> None:
