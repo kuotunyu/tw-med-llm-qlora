@@ -37,6 +37,11 @@ def _install_cell() -> str:
 
 
 def _dependency_check_cell() -> str:
+    (accelerate_pin,) = (
+        line.strip().split("==", 1)[1]
+        for line in REQUIREMENTS_PATH.read_text(encoding="utf-8").splitlines()
+        if line.strip().startswith("accelerate==")
+    )
     return dedent(
         r"""
         import importlib.metadata
@@ -51,7 +56,7 @@ def _dependency_check_cell() -> str:
             "datasets": ("datasets", "4.3.0"),
             "peft": ("peft", "0.19.1"),
             "bitsandbytes": ("bitsandbytes", "0.49.2"),
-            "accelerate": ("accelerate", "1.14.0"),
+            "accelerate": ("accelerate", __ACCELERATE_PIN__),
             "huggingface-hub": ("huggingface_hub", "0.35.3"),
         }
         dependency_audit = {}
@@ -79,7 +84,7 @@ def _dependency_check_cell() -> str:
             )
         print("Dependency gate passed. Continue from section 2 without restarting the runtime.")
         """
-    ).strip()
+    ).strip().replace("__ACCELERATE_PIN__", json.dumps(accelerate_pin))
 
 
 def _checkpoint_helpers_cell() -> str:
