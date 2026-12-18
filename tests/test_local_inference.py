@@ -24,7 +24,7 @@ ROOT = Path(__file__).parents[1]
 def test_windows_inference_uses_locked_cuda_128_torch_wheel() -> None:
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     inference = project["dependency-groups"]["inference"]
-    assert "pillow>=12,<13" in inference
+    assert "pillow>=13,<14" in inference
     assert "torchvision>=0.25,<0.26" in inference
 
     expected_sources = [
