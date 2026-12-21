@@ -118,7 +118,7 @@ def test_phase4_dependencies_and_external_revisions_are_pinned() -> None:
         if line.strip() and not line.startswith("#")
     ]
     assert requirements == [
-        "uv==0.11.31",
+        "uv==0.13.4",
         (
             "vllm @ https://github.com/vllm-project/vllm/releases/download/"
             "v0.25.1/vllm-0.25.1%2Bcu129-cp38-abi3-manylinux_2_28_x86_64.whl"

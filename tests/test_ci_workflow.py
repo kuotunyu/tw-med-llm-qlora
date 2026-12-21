@@ -24,7 +24,7 @@ def test_ci_pins_uv_and_covers_windows_and_linux() -> None:
 
     assert "actions/checkout@v7" in text
     assert "astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b" in text
-    assert 'version: "0.11.30"' in text
+    assert 'version: "0.13.4"' in text
     assert 'python-version: "3.11"' in text
     assert "ubuntu-latest" in text
     assert "windows-latest" in text
