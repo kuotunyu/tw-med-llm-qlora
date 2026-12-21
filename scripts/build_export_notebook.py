@@ -31,8 +31,17 @@ def _install_cell() -> str:
         if line.strip() and not line.lstrip().startswith("#")
     ]
     separator = " \\" + "\n    "
-    return "%pip install --quiet" + separator + separator.join(
+    install = "%pip install --quiet" + separator + separator.join(
         json.dumps(requirement) for requirement in requirements
+    )
+    return (
+        install
+        + "\nfrom importlib.metadata import version\n"
+        + f"for spec in {requirements!r}:\n"
+        + '    name, pin = spec.split("==")\n'
+        + '    package = name.split("[", 1)[0]\n'
+        + '    if version(package) != pin:\n'
+        + '        raise RuntimeError(f"Installed version differs from export pin: {package}")'
     )
 
 
@@ -653,7 +662,7 @@ def build_notebook() -> nbformat.NotebookNode:
                 """
             ),
             _code(gate),
-            _markdown("## 1. Install the pinned Phase 3-compatible export stack"),
+            _markdown("## 1. Install the candidate export stack (GPU compatibility pending)"),
             _code(_install_cell()),
             _markdown("## 2. Verify A100, Drive, token, and disk"),
             _code(setup),

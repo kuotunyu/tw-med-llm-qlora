@@ -86,9 +86,36 @@ def test_colab_requirements_are_exactly_pinned() -> None:
 
     assert requirements
     assert all("==" in requirement for requirement in requirements)
-    assert "unsloth[colab-new]==2026.7.4" in requirements
-    assert "trl==0.22.2" in requirements
+    assert "unsloth[colab-new]==2026.12.13" in requirements
+    assert "trl==1.20.0" in requirements
     assert all(not requirement.startswith("hf-transfer==") for requirement in requirements)
+
+
+def test_colab_training_and_export_use_the_same_transformers_stack() -> None:
+    def pins(path: Path) -> dict[str, str]:
+        return dict(
+            line.split("==")
+            for line in path.read_text(encoding="utf-8").splitlines()
+            if line.strip() and not line.startswith("#")
+        )
+
+    train = pins(REQUIREMENTS_PATH)
+    export = pins(REQUIREMENTS_PATH.with_name("colab-export.txt"))
+    assert export["transformers"] == "5.18.0"
+    assert export.items() <= train.items()
+    install, gate, *_ = [cell.source for cell in _notebook().cells if cell.cell_type == "code"]
+    for spec in {*export, "datasets", "trl"} - {"sentencepiece", "protobuf"}:
+        name = spec.split("[")[0]
+        assert f"{spec}=={train[spec]}" in install
+        assert f'"{name}": ("{name.replace("-", "_")}", "{train[spec]}")' in gate
+
+
+def test_transformers_5_warmup_uses_fractional_steps() -> None:
+    config = tomllib.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+    assert 0 < config["training"]["warmup_ratio"] < 1
+    source = "\n".join(cell.source for cell in _notebook().cells)
+    assert 'warmup_steps=float(PROJECT_CONFIG["training"]["warmup_ratio"])' in source
+    assert "warmup_ratio=" not in source
 
 
 def test_notebook_enforces_phase_3_training_and_isolation_contract() -> None:

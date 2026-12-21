@@ -25,39 +25,53 @@ def _code(source: str) -> nbformat.NotebookNode:
     return nbformat.v4.new_code_cell(dedent(source).strip() + "\n")
 
 
-def _install_cell() -> str:
-    requirements = [
+def _requirements() -> list[str]:
+    return [
         line.strip()
         for line in REQUIREMENTS_PATH.read_text(encoding="utf-8").splitlines()
         if line.strip() and not line.lstrip().startswith("#")
     ]
+
+
+def _install_cell() -> str:
+    requirements = _requirements()
     separator = " \\" + "\n    "
     quoted = separator.join(json.dumps(requirement) for requirement in requirements)
     return "%pip install --quiet" + separator + quoted
 
 
 def _dependency_check_cell() -> str:
-    (accelerate_pin,) = (
-        line.strip().split("==", 1)[1]
-        for line in REQUIREMENTS_PATH.read_text(encoding="utf-8").splitlines()
-        if line.strip().startswith("accelerate==")
+    pins = {}
+    for requirement in _requirements():
+        spec, version = requirement.split("==")
+        package = spec.split("[", 1)[0]
+        if package in pins:
+            raise ValueError(f"Duplicate Colab pin for {package}")
+        pins[package] = version
+    packages = (
+        "unsloth",
+        "unsloth-zoo",
+        "transformers",
+        "trl",
+        "datasets",
+        "peft",
+        "bitsandbytes",
+        "accelerate",
+        "huggingface-hub",
     )
-    return dedent(
-        r"""
+    checks = "\n".join(
+        f'    "{name}": ("{name.replace("-", "_")}", {json.dumps(pins[name])}),'
+        for name in packages
+    )
+    return (
+        dedent(
+            r"""
         import importlib.metadata
         import importlib.util
         import json
 
         REQUIRED_COLAB_PACKAGES = {
-            "unsloth": ("unsloth", "2026.7.4"),
-            "unsloth-zoo": ("unsloth_zoo", "2026.7.4"),
-            "transformers": ("transformers", "4.56.2"),
-            "trl": ("trl", "0.22.2"),
-            "datasets": ("datasets", "4.3.0"),
-            "peft": ("peft", "0.19.1"),
-            "bitsandbytes": ("bitsandbytes", "0.49.2"),
-            "accelerate": ("accelerate", __ACCELERATE_PIN__),
-            "huggingface-hub": ("huggingface_hub", "0.35.3"),
+        __CHECKS__
         }
         dependency_audit = {}
         dependency_errors = []
@@ -84,7 +98,10 @@ def _dependency_check_cell() -> str:
             )
         print("Dependency gate passed. Continue from section 2 without restarting the runtime.")
         """
-    ).strip().replace("__ACCELERATE_PIN__", json.dumps(accelerate_pin))
+        )
+        .strip()
+        .replace("__CHECKS__", checks)
+    )
 
 
 def _checkpoint_helpers_cell() -> str:
@@ -1167,7 +1184,7 @@ def build_notebook() -> nbformat.NotebookNode:
                     ),
                     max_steps=calibration_steps if RUN_MODE == "calibration" else -1,
                     learning_rate=float(PROJECT_CONFIG["training"]["learning_rate"]),
-                    warmup_ratio=float(PROJECT_CONFIG["training"]["warmup_ratio"]),
+                    warmup_steps=float(PROJECT_CONFIG["training"]["warmup_ratio"]),
                     lr_scheduler_type=str(
                         PROJECT_CONFIG["training"]["lr_scheduler_type"]
                     ),
