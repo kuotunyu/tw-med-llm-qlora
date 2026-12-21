@@ -124,3 +124,26 @@ def test_export_python_cells_compile_top_to_bottom() -> None:
         if cell.cell_type != "code" or cell.source.lstrip().startswith("%"):
             continue
         ast.parse(cell.source)
+
+
+def test_export_pin_check_runs_before_resource_setup(monkeypatch) -> None:
+    import importlib.metadata
+
+    import pytest
+
+    cells = nbformat.read(NOTEBOOK, as_version=4).cells
+    index = next(i for i, c in enumerate(cells) if c.source.startswith("%pip install"))
+    assert any("ENABLE_GGUF_EXPORT = False" in c.source for c in cells[:index])
+    assert any("expected_gpu_name =" in c.source for c in cells[index + 1 :])
+    pins = {}
+    for line in (ROOT / "requirements/colab-export.txt").read_text().splitlines():
+        if line and not line.startswith("#"):
+            name, pin = line.split("==")
+            pins[name.split("[")[0]] = pin
+    check = cells[index].source[cells[index].source.index("from importlib.metadata") :]
+    monkeypatch.setattr(importlib.metadata, "version", pins.__getitem__)
+    exec(check, {})
+    for name in pins:
+        monkeypatch.setattr(importlib.metadata, "version", {**pins, name: "bad"}.__getitem__)
+        with pytest.raises(RuntimeError, match=name):
+            exec(check, {})

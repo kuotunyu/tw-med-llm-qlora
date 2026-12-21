@@ -102,6 +102,8 @@ flowchart TD
 
 ### 1. 環境設定與測試
 
+> **Colab 相依限制**　訓練與匯出筆記本的新版相依已通過解析，尚未在 GPU 上驗證。Unsloth 要求 datasets 低於 5，連帶限制 fsspec 的版本，仍有已知安全警示。請先使用下方離線測試，暫緩在包含憑證或敏感資料的環境執行筆記本。歷史評測沿用原環境。
+
 ```powershell
 git clone https://github.com/kuotunyu/tw-med-llm-qlora.git
 cd tw-med-llm-qlora

@@ -1,15 +1,15 @@
-# Direct Phase 3 dependencies verified against the official Gemma 3 notebook.
-# Colab owns the CUDA/PyTorch base image; Unsloth resolves its matching xformers/Triton
-# wheels, and the notebook records their exact installed versions with pip freeze.
-unsloth[colab-new]==2026.7.4
-unsloth-zoo==2026.7.4
-transformers==4.56.2
-trl==0.22.2
-datasets==4.3.0
-peft==0.19.1
+# Colab train candidate. Historical Phase 3 runs used different pins.
+# Unsloth still requires datasets <5, limiting fsspec to an affected version.
+# Pending isolated runtime validation. Use trusted local inputs only.
+unsloth[colab-new]==2026.12.13
+unsloth-zoo==2026.12.10
+transformers==5.18.0
+trl==1.20.0
+datasets==4.8.5
+peft==0.22.0
 bitsandbytes==0.49.2
 accelerate==1.16.0
-huggingface-hub==0.35.3
+huggingface-hub==1.33.0
 pyarrow==25.0.0
 sentencepiece==0.2.2
 protobuf==6.33.5
