@@ -6,7 +6,7 @@
 [![License](https://img.shields.io/badge/Code-MIT-green.svg)](LICENSE)
 [![Adapter](https://img.shields.io/badge/Hugging%20Face-public%20%2B%20gated-FFD21E)](https://huggingface.co/steven0226/tw-med-llm-qlora-adapter)
 
-本專案為臺灣醫療選擇題 (MedQA / TMMLU+) 的 QLoRA 領域微調研究與可重現評估框架。基於 Gemma-3-TAIDE-12B-Chat 進行醫療領域知識適應，最終達成 **MedQA 72.05%** 與 **TMMLU+ 61.53%** 的準確度，並在 28,758 次正式生成實驗中維持 100% 的結構化答案解析率與非醫學控制科目的 Non-inferiority 防護。
+本專案為臺灣醫療選擇題 (MedQA / TMMLU+) 的 QLoRA 領域微調研究與可重現評估框架。基於 Gemma-3-TAIDE-12B-Chat 進行醫療領域知識適應，最終達成 **MedQA 72.05%** 與 **TMMLU+ 61.53%** 的準確度；三個模型共 28,758 次正式生成中，Step 700 Adapter 的結構化答案解析率為 100%（台灣 Base 模型在 MedQA／TMMLU+ 為 79.26%／80.75%），並通過非醫學控制科目的 Non-inferiority 判準。
 
 > **免責聲明**：本專案僅供研究與教育用途，所有輸出不構成任何臨床診斷、醫療建議或治療依據。
 
@@ -28,7 +28,7 @@
 | **TMMLU+ 控制 5 科 Macro** | 51.73% | 44.91% | **58.41%** | **+13.50 pp** |
 
 - **統計顯著性**：MedQA Adapter 對比 Base 模型，Bootstrap 95% CI 為 **[13.38, 17.98] pp**，McNemar 檢定 **p = 6.11 × 10⁻⁴⁰**。
-- **能力退化防護**：5 個非醫學控制科目全數通過預先定義之 **−2 pp Non-inferiority** 門檻。
+- **能力退化防護**：5 個非醫學控制科目的 Macro 相對 Base 模型為 +13.50 pp（95% CI [+10.41, +16.65]），通過預先定義之 **−2 pp Non-inferiority** 門檻；單科未分別檢定，其中 logic_reasoning 為 −0.72 pp。
 - **結構解析率**：Adapter 在兩套正式評估集的答案解析率 (Parse Rate) 均達 **100%**。
 
 ---
