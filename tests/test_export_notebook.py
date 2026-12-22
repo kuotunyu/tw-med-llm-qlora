@@ -147,3 +147,9 @@ def test_export_pin_check_runs_before_resource_setup(monkeypatch) -> None:
         monkeypatch.setattr(importlib.metadata, "version", {**pins, name: "bad"}.__getitem__)
         with pytest.raises(RuntimeError, match=name):
             exec(check, {})
+
+
+def test_dependency_warning_is_first() -> None:
+    intro = nbformat.read(NOTEBOOK, as_version=4).cells[0].source
+    assert intro.index("暫緩執行") < intro.index("This Linux Colab notebook")
+    assert "不要提供 HF_TOKEN" in intro

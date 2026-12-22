@@ -237,6 +237,11 @@ def build_notebook() -> nbformat.NotebookNode:
             """
             # tw-med-llm-qlora — Phase 3 A100 full training
 
+            > **暫緩執行**　這份筆記本已改用新版套件，還沒有在 GPU 上跑過。
+            > 目前 Unsloth 限制 datasets 低於 5、transformers 不高於 5.18.0，
+            > 因此 transformers、datasets 和 fsspec 都停在有已知漏洞的版本。
+            > 請先不要照下方步驟執行，也不要提供 HF_TOKEN 或掛載 Drive。
+
             A100 40GB calibration 已完成並通過成本閘門；這份 notebook 已依 2026-07-22
             的明確核准設定為 11,248 筆、1 epoch 完整訓練。本 Phase 不會推送 adapter。
 
