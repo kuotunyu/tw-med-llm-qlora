@@ -251,3 +251,14 @@ def test_notebook_embeds_locked_models_data_and_source_hashes() -> None:
         "primary_24g",
         "fallback_16g",
     }
+
+
+def test_dependency_warning_is_first_and_matches_datasets_pin() -> None:
+    intro = _notebook().cells[0].source
+    pins = REQUIREMENTS_PATH.read_text(encoding="utf-8")
+    datasets_major = int(pins.split("\ndatasets==")[1].split(".")[0])
+    assert intro.index("暫緩執行") < intro.index("執行前請在 Colab")
+    assert "不要提供 HF_TOKEN" in intro
+    assert ("datasets 低於 5" in intro) == (datasets_major < 5)
+    transformers = pins.split("\ntransformers==")[1].split()[0]
+    assert f"transformers 不高於 {transformers}" in intro

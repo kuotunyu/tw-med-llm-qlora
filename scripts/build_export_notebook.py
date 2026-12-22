@@ -654,6 +654,11 @@ def build_notebook() -> nbformat.NotebookNode:
                 """
                 # tw-med-llm-qlora — optional GGUF Q4_K_M export
 
+                > **暫緩執行**　這份筆記本已改用新版套件，還沒有在 GPU 上跑過。
+                > 目前 Unsloth 限制 datasets 低於 5、transformers 不高於 5.18.0，
+                > 因此 transformers、datasets 和 fsspec 都停在有已知漏洞的版本。
+                > 請先不要照下方步驟執行，也不要提供 HF_TOKEN 或掛載 Drive。
+
                 This Linux Colab notebook is **not required** for adapter delivery. It is
                 approved in repository config but remains disabled in the first code cell for
                 every new run. After copying the exact approval code, use an A100 40GB runtime
